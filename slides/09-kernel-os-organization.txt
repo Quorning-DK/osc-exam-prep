@@ -1,0 +1,454 @@
+Why xv6 : shares an ancestor with Linux (UNIXv6)
+
+Lion's commentary, "the rest is history"
+Bach's book.
+
+Linus Torvalds used Bach's book in 1991,
+to understand architecture & syscalls of UNIX.
+Conceptual blueprint & technical reference.
+Inspired & guided him when writing Linux.
+
+***
+
+Two missing pieces in understanding OS kernels:
+
+* how, *exactly*, does a kernel manage memory?
+* how, *exactly*, are files managed?
+
+(note: focus on kalloc/malloc, and file systems. not paging)
+(paging would be implemented on top of this)
+
+(note: focus on kernel-space user-space. no user/group)
+(user/group would be implemented on top of this)
+
+This, together with what you know, gives you a holistic view of kernels.
+
+______________________________
+______________________________
+______________________________
+
+
+______________________________
+OS Interfaces
+
+The job of an operating system is to share a computer among multiple
+programs and to provide a more useful set of services than the
+hardware alone supports. The operating system manages and abstracts
+the low-level hardware, so that, for example, a word processor need
+not concern itself with which type of disk hardware is being used. It
+also shares the hardware among multiple programs so that they run (or
+appear to run) at the same time. Finally, operating systems provide
+controlled ways for programs to interact, so that they can share data
+or work together.
+
+An operating system provides services to user programs through an
+interface.  Designing a good interface turns out to be difficult.
+
+xv6 takes the traditional form of a kernel, a special program that
+provides services to running programs. Each running program, called a
+process, has memory containing instructions, data, and a stack. The
+instructions implement the program’s computation. The data are the
+variables on which the computation acts. The stack organizes the
+program’s procedure calls
+
+When a process needs to invoke a kernel service, it invokes a
+procedure call in the operating system interface. Such a procedure is
+called a system call. The system call enters the kernel; the kernel
+performs the service and returns. Thus a process alternates between
+executing in user space and kernel space.
+
+The kernel uses the CPU’s hardware protection mechanisms to ensure
+that each process executing in user space can access only its own
+memory.
+
+The collection of system calls that a kernel provides is the interface
+that user programs see.
+
+The rest of this chapter outlines xv6’s services—processes, memory,
+file descriptors, pipes, and file system
+
+______________________________
+Processes and memory
+
+An xv6 process consists of user-space memory (instructions, data, and
+stack) and per-process state private to the kernel. Xv6 can time-share
+processes: it transparently switches the available CPUs among the set
+of processes waiting to execute. When a process is not executing, xv6
+saves its CPU registers, restoring them when it next runs the
+process. The kernel associates a process identifier, or pid, with each
+process.
+
+______________________________
+IO and File descriptor
+
+A file descriptor is a small integer representing a kernel-managed
+object that a process may read from or write to.
+
+Internally, the xv6 kernel uses the file descriptor as an index into a
+per-process table.
+
+0: stdin
+1: stdout
+2: stderr
+
+Each file descriptor that refers to a file has an offset associated
+with it.
+
+The call read(fd, buf, n) reads at most n bytes from the file
+descriptor fd, copies them into buf, and returns the number of bytes
+read.
+
+The call write(fd, buf, n) writes n bytes from buf to the file
+descriptor fd and returns the number of bytes written.
+
+The close system call releases a file descriptor. A newly allocated
+file descriptor is always the lowest-numbered unused descriptor of the
+current process.
+
+Fork copies the parent’s file descriptor table along with its memory,
+so that the child starts with exactly the same open files as the
+parent.
+
+The dup system call duplicates an existing file descriptor, returning
+a new one that refers to the same underlying I/O object.
+
+______________________________
+Pipes
+
+A pipe is a small kernel buffer exposed to processes as a pair of file
+descriptors, one for reading and one for writing. Writing data to one
+end of the pipe makes that data available for reading from the other
+end of the pipe. Pipes provide a way for processes to communicate.
+
+A read on a pipe waits for either data to be written or all file
+descriptors referring to the write end to be closed; in the latter
+case, read will return 0, just as if the end of a data file had been
+reached.
+
+______________________________
+File system
+
+The xv6 file system provides
+
+* data files, which are uninterpreted byte arrays, and
+* directories, which contain named references to data files and other
+  directories.
+
+mkdir - creates directory
+open  - creates file if it does not exist
+mknod - creates new device file (args: major & minor device number)
+
+fstat - get info about object that fd refers to. `struct stat`.
+link  - new fs name referring to same inode.
+unlink- remove link, decrement inode's `nlink`.
+
+______________________________
+Real world
+
+UNIX system call interface standardized in POSIX.
+
+xv6 is NOT POSIX compliant though (missing e.g. `lseek`).
+linux is (mostly) POSIX compliant.
+
+UNIX authors went on to build Plan 9, with "resources are files" as a
+core concept (networks, graphics, etc.).
+
+Modern UNIXes do not pursue this, though.
+
+Why:
+
+* file system API not a good fit for complex devices (e.g. GPUs)
+  (set resolution becomes a write of `init 1920x1080` to a special file;
+   doable, but a hack)
+* forcing all I/O through the file system kills performance.
+
+(binary interface, direct memory, zero-copy, etc.)
+
+Trying to map sophisticated, dynamic security policies purely onto
+static file system hierarchies becomes incredibly complex and
+difficult to audit safely.
+
+Multics made storage look like memory. Unix wanted something simpler.
+
+______________________________
+______________________________
+______________________________
+
+Operating system organization
+
+An operating system must fulfil three requirements:
+
+* multiplexing,
+* isolation, and
+* interaction (e.g. pipes).
+
+(Performance is a factor, too).
+
+Many ways to do this.
+
+Here: overview of how OS is organized to achieve these 3 requirements.
+
+Trace the creation of the first process when xv6 starts running.
+
+______________________________
+Abstracting physical resources
+
+Why OS implements system call inferface?
+Why does each app not use a library, and talk to HW directly?
+Because if there are more than one app, then each app must behave well, e.g.
+
+* give up CPU at regular intervals (cooperative multitasking; apps
+  must trust each other to yield the CPU),
+
+For strong isolation, it's beneficial to not give apps direct access.
+
+exec lets OS decide where to store a process (RAM, disk, ...)
+
+______________________________
+User mode, kernel mode, and system calls
+
+Strong isolation requires a hard boundary between apps and OS.
+
+App mistake should not lead to OS failure or other app failure.
+OS should clean up failing app, and continue running other apps.
+
+Processors provide hardware support for strong isolation.
+x86 processor execution modes:
+
+* kernel mode
+* user mode
+
+Kernel mode => Can execute *privileged instructions* (e.g. disk I/O).
+User mode attempts this => failure (OS cleans app up).
+
+SW that runs while processor is in kernel mode (aka. the kernel)
+is said to be running in kernel space.
+
+SW that runs while processor is in user mode
+is said to be running in user space.
+
+App that wants to do disk I/O must transition to kernel to do so.
+Processors provide special instructions for this. (`int` in x86).
+OS can then enforce policy (is app permitted to do op?).
+
+(W: review lecture that describes how transition to kernel mode)
+
+______________________________
+Kernel organization
+
+All system calls run in kernel mode => monolithic kernel.
+Tradeoffs:
+
+* do not need to figure out which syscalls need full HW privilege.
+* easier for different parts of OS to cooperate.
+* complex interfaces between different OS parts;
+  easier to make mistake, mistakes are fatal.
+
+Alternative: minimize kernel mode code => microkernel.
+(e.g. file server runs as a user-level process).
+Tradeoffs:
+
+* message-passing overhead (microkernel messages file server).
+
+xv6 is a monolithic kernel. still smaller than many microkernels.
+
+W: formal verification => can still prove no-crash, correct.
+   microkernel only useful if you expect software to fail.
+
+______________________________
+Process overview
+
+Process: unit of isolation.
+Process abstraction prevents mucking w/ other processes.
+Process cannot muck w/ kernel.
+
+Process abstraction must be implemented with care;
+buggy/malicious process may trick kernel/HW into doing something bad.
+
+Kernel implements process abstraction with
+
+* address space
+* user/kernel mode flag
+* time-slicing
+
+Process appears to have its own private memory (address space).
+Process appears to have its own CPU to run on  (context switches?).
+
+Address space implemented using page tables (W: MMU).
+x86 page table translates a *virtual address* to *physical address*.
+
+Page table per process.
+Figure 1-2. Kernel instructions & data start at address 0x80100000.
+
+Kernel instructions & data present in address space of each process,
+s.t. syscall can easily refer to process that invoked it.
+
+Kernel keeps table of processes, `ptable`.
+
+Each process state kept in `struct proc`.
+
+* page table
+* kernel stack (yes, specific to process, despite kernel data shared)
+* run state
+
+Each process has one thread (no pthreads).
+
+Each process has two stacks (user stack, kernel stack `p->kstack`)
+
+When executing user instructions, `kstack` is empty.
+
+When process makes syscall, HW
+
+* raises privilege level,
+* switches to kernel stack,
+* starts executing kernel instructions that implement the syscall.
+
+When syscall completes, HW
+
+* lowers privilege level,
+* switches to user stack,
+* resumes instructions that follow the syscall.
+
+Thread can block in the kernel, e.g. waiting for I/O until done.
+
+Process execution state in `p->state` (ready, running, blocked, ...)
+
+Process page table in `p->pgdir`.
+Keeps track of physical pages allocated.
+
+xv6 does not implement paging; each running process is in RAM. <-- !!!
+(there is a lab that has you implement this. not this year, though.)
+
+______________________________
+Code: the first address space
+
+How does the kernel create the first address space (for itself)?
+How does the kernel start the first process?
+How does that process make the first syscall?
+
+First step: set up kernel to run in its own address space.
+
+PC power on => Boot loader runs. (Appendix B)
+
+boot loader (`bootasm.S`, `bootmain.c`) :
+
+* loads kernel from disk, to address 0x100000
+  (why: might have little RAM.
+   0xa0000-0x100000 contain I/O devices)
+* executes kernel starting at `entry`
+
+kernel entry (`entry` in `entry.S`, see `main.c` for entrypgdir)
+
+* set up page table which
+  maps VAs [       0,          4MB) to PAs [0, 4MB)
+  maps VAs [KERNBASE, KERNBASE+4MB) to PAs [0, 4MB)
+  (KERNBASE = 0x80000000)
+  (kernel  PA 0x00100000)
+  (BIOS    PA 0x00000000)
+  (devices PA 0x00a00000)
+  consequently, kernel can at most be ca 3MB (or mapping fail)
+* initialize paging hardware by writing to its
+  control registers %cr4, %cr3, %cr0
+* set up stack pointer
+* jump to main (executing at high addresses)
+
+______________________________
+Code: creating the first process
+
+main (`main.c`)
+
+* initialize devices and subsystems
+* create first (user) process (`userinit`)
+  we want it to run the program in `initcode.S`.
+  but we need to do get there in a roundabout way,
+  and do some setup.
+   * `allocproc`
+   * `setupkvm`
+   * set trap frame
+   * set name, state (RUNNABLE), etc.
+
+`allocproc` (called for each new process)
+
+* allocate a `struct proc` in process table
+* initialize to ensure its thread can execute)
+* scans table for UNUSED, sets to EMBRYO
+* give pid
+* alloc kstack
+   * [idea:] writes values on stack that look just like those that
+     would be there if the process had entered the kernel via. an
+     interrupt.
+     [why:] so the ordinary code for returning to the process' user
+     code will work. (`struct trapframe` in x86.h)
+     [how:] make it a process that starts executing at `forkret`
+     (p->context->eip), then return to `trapret` (return address)
+      * (`forkret` in proc.c)
+        initialization functions that first process must run
+      * (`trapret` in trapasm.S) 
+        restore user registers from top of kernel stack, and `(i)ret`.
+   * Figure 1-4
+     (although I think it should be
+        p->context
+        trapret
+        p->tf
+      since that's the order it's put on the stack)
+   * p->context zeroed out, then
+     p->context->eip set to `forkret`
+
+`setupkvm`
+
+* creates page table for the process.
+
+set trap frame
+
+* first process executes a small program (initcode.S) at VA 0x0.
+  (must be in memory, must be mapped to property)
+
+set name ("initproc"), state (RUNNABLE), etc.
+
+DONE
+
+______________________________
+Code: running the first process
+
+W: Remember when I told you in multicore, each core is separately
+   running the same OS, with shared data structures?
+
+After `main` calls `userinit`, `mpmain` calls (per-CPU) `scheduler` to
+start running processes.
+
+Scheduler looks for a process with `p->state` set to `RUNNABLE`, and
+there’s only one: "initproc".
+
+Sets the per-CPU variable `proc` to the process it found.
+Calls `switchuvm` to use the process' page table. Why does that work:
+`setupkvm` ensured all processes have same mapping for kernel.
+
+Set state to RUNNING.
+
+Call `swtch` to context-switch to the process' kernel thread.
+First saves current CPU registers.
+
+ * current context is not a process but rather a special per-cpu
+   scheduler context. so scheduler tells `swtch` to save the current
+   HW registers in per-CPU storage (`cpu->scheduler`) rather than in
+   any process’s kernel thread context.
+
+Then load saved registers of process (p->context) into CPU registers.
+
+Consequently, starts executing `forkret`, which does some config.
+Returns, to `trapret`.
+Which loads register values from stack (p->tf).
+Returns (`iret`), to VA 0x0.
+Where `initcode.S` is stored.
+
+______________________________
+The first system call: exec
+
+`initcode.S` makes the `exec` syscall, to
+run the program stored in file `/init`.
+
+______________________________
+______________________________
+______________________________
+
+show `kalloc`!!! (3187)
