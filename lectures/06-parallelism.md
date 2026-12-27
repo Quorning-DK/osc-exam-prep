@@ -114,7 +114,7 @@ Method:
 
 1. Write the instructions in the order they are fetched, following the predictor's guess (read which predictor the question gives).
 2. One row per cycle. Move everything one stage to the right and fetch the next instruction.
-3. Before each new row, check the current one. Load in E and its user in D? Then F and D stay and E gets a bubble. Branch in E and wrongly guessed? Then D and E get bubbles and the right instruction enters F.
+3. Before each new row, check the current one. Load in E and its user in D? Then F and D stay and E gets a bubble. Branch in E and wrongly guessed? Then D and E get bubbles and the right instruction enters F. `ret` in F, D or E? Then a bubble enters F; the return address is known only after M.
 4. Shortcut: without earlier stalls, the n-th instruction is fetched in cycle n. If a load or a mispredicted branch leaves F after cycle c and is not itself delayed later, its bubbles show up in cycle c + 3.
 5. Total cycles = N + 4 + bubbles (N = number of instructions that complete).
 

@@ -109,7 +109,7 @@ Worked: exam 2025 Q28. Start: lines 2 and 3 have tag 001 (both dirty), line 4 ha
 | H | 010 011 10 | R | 001 (dirty) | M |
 | I | 001 011 10 | W | 010 | M |
 
-HMMMHMHMM matches the official answer sheet.
+HMMMHMHMM matches the official answer sheet. This assumes write-allocate, as in the slides: C is a write miss that loads the block, which is why G hits. Without write-allocate, G would miss.
 
 **2-way set-associative simulation with LRU**
 

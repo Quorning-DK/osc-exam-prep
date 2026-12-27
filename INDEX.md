@@ -206,7 +206,7 @@ At most three places are listed per term. "(extra)" marks a relevant section tha
 | **Threads** | [4](lectures/04-concurrency.md) Thread: private vs. shared | 52, 58-59 | [14.1.2 Expediting Process Execution with Threads](https://diveintosystems.org/singlepage/#_expediting_process_execution_with_threads) |
 |  | [4](lectures/04-concurrency.md) Passing arguments to threads | 55, 61 | [14.2.5 Improving Scalar Multiplication: Multiple Arguments](https://diveintosystems.org/singlepage/#_improving_scalar_multiplication_multiple_arguments), [14.2.2 The Thread Function](https://diveintosystems.org/singlepage/#_the_thread_function) |
 |  | [4](lectures/04-concurrency.md) Thread-local storage | 63 | – |
-| **TLB** | [3](lectures/03-architecture.md) TLB | none here (lecture 05, p44) | [13.3.4, Making Page Accesses Faster](https://diveintosystems.org/singlepage/#_making_page_accesses_faster) (extra) |
+| **TLB** | [3](lectures/03-architecture.md) TLB | none here (lecture 05, p71-82) | [13.3.4, Making Page Accesses Faster](https://diveintosystems.org/singlepage/#_making_page_accesses_faster) (extra) |
 |  | [5](lectures/05-locality.md) TLB, hit and miss | 71-82 | [Making Page Accesses Faster](https://diveintosystems.org/singlepage/#_making_page_accesses_faster) |
 |  | [9](lectures/09-kernel.md) TLB | PT L112-116, L276-288 | [Making Page Accesses Faster](https://diveintosystems.org/singlepage/#_making_page_accesses_faster) (extra) |
 | **Transistors** | [3](lectures/03-architecture.md) Relay; relay vs. triode vs. transistor | 18-26, 42 | – |
