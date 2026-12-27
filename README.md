@@ -3,7 +3,7 @@
 Slides, past exams, and an index from each lecture to the relevant parts of [Dive into Systems](https://diveintosystems.org/singlepage/).
 
 - **Know the concept?** Look it up in the [A–Z index](INDEX.md).
-- **New to the topic?** Read a full explanation written from scratch: [1 Assembly](explanations/01-assembly.md) (more to come).
+- **New to the topic?** Read a full explanation written from scratch: [1 Assembly](explanations/01-assembly.md), [2 C](explanations/02-c.md) (more to come).
 - **Know the lecture?** Open its page below. Each one maps concepts to slide pages and book sections.
 - **Want to practise?** Start with the [exam overview](exams/README.md).
 
