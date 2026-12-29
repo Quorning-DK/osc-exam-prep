@@ -2,6 +2,8 @@
 
 Worth up to **7.5** theory points at the exam. Lab pages: [Security lab](https://github.itu.dk/pages/elpo/Pintos_OS/book/lab4/seclab/) (ITU login). All labs: [overview](README.md).
 
+**Full explanation from scratch:** [Buffer overflows, injection and ROP](../explanations/lab-4-seclab.md). This page is the short version.
+
 **Contents:** [What the lab is about](#what-the-lab-is-about) | [The theory in simple words](#the-theory-in-simple-words) | [Where to find it](#where-to-find-it) | [Likely theory questions (guesses)](#likely-theory-questions-guesses) | [Easy to mix up](#easy-to-mix-up)
 
 ## What the lab is about
@@ -110,14 +112,14 @@ No defence is enough alone. They are used together. The real solution is to chec
 
 ## Where to find it
 
-Slide numbers are PDF page numbers. There is no explanation text for lecture 8 yet, but [2 C](../explanations/02-c.md#11-what-goes-wrong) covers the overflow itself. No book section is assigned for lecture 8, so the book links here are extra reading.
+Slide numbers are PDF page numbers. The full theory is in [the seclab explanation](../explanations/lab-4-seclab.md); [2 C](../explanations/02-c.md#11-what-goes-wrong) covers the overflow itself. No book section is assigned for lecture 8, so the book links here are extra reading.
 
 | Topic | Our explanation | Slides | Book section |
 |---|---|---|---|
 | Overflow with `gets` | [2 C: Buffer overflow](../explanations/02-c.md#buffer-overflow) | [08](../slides/08-optimism.pdf) p9-18 | [7.10. Real World: Buffer Overflow](https://diveintosystems.org/singlepage/#_real_world_buffer_overflow) |
 | No bounds check in C | [2 C: Nobody checks the bounds](../explanations/02-c.md#nobody-checks-the-bounds) | [08](../slides/08-optimism.pdf) p9, 18 | [7.10. Real World: Buffer Overflow](https://diveintosystems.org/singlepage/#_real_world_buffer_overflow) |
 | The zero byte at the end | [2 C: Buffer overflow](../explanations/02-c.md#buffer-overflow), [2 C: Strings](../explanations/02-c.md#strings) | [08](../slides/08-optimism.pdf) p16, 18 | [1.5.4. Introduction to Strings and the C String Library](https://diveintosystems.org/singlepage/#_introduction_to_strings_and_the_c_string_library) |
-| Changing a neighbouring variable | none yet ([lecture 8](../lectures/08-optimism.md)) | [08](../slides/08-optimism.pdf) p19-22 | not in the book |
+| Changing a neighbouring variable | [seclab text](../explanations/lab-4-seclab.md#2-what-can-be-overwritten) | [08](../slides/08-optimism.pdf) p19-22 | not in the book |
 | Changing a function pointer | [2 C: Pointers to functions](../explanations/02-c.md#pointers-to-functions) (what it is) | [08](../slides/08-optimism.pdf) p23-27 | not in the book |
 | Stack frame | [2 C: The stack frame](../explanations/02-c.md#the-stack-frame) | [02](../slides/02-c.pdf) p81-82, [08](../slides/08-optimism.pdf) p30-43 | [7.5. Functions in Assembly](https://diveintosystems.org/singlepage/#_functions_in_assembly) |
 | `call` and `ret` | [2 C: call and ret: finding the way back](../explanations/02-c.md#call-and-ret-finding-the-way-back) | [02](../slides/02-c.pdf) p76-79 | [7.5. Functions in Assembly](https://diveintosystems.org/singlepage/#_functions_in_assembly) |
@@ -127,13 +129,13 @@ Slide numbers are PDF page numbers. There is no explanation text for lecture 8 y
 | Arguments in registers | [2 C: Arguments and result](../explanations/02-c.md#arguments-and-result) | [02](../slides/02-c.pdf) p57, 80 | [7.5.1. Function Parameters](https://diveintosystems.org/singlepage/#_function_parameters) |
 | `push` and `pop` | [1 Assembly: push and pop](../explanations/01-assembly.md#push-and-pop) | [02](../slides/02-c.pdf) p59-62 | [7.2. Common Instructions](https://diveintosystems.org/singlepage/#_common_instructions) |
 | Finding addresses with `gdb` | none | [08](../slides/08-optimism.pdf) p26, 48 | [3.5.1. Using GDB to Examine Binary Code](https://diveintosystems.org/singlepage/#_using_gdb_to_examine_binary_code) |
-| Code injection | none yet ([lecture 8](../lectures/08-optimism.md)) | [08](../slides/08-optimism.pdf) p47-64 | [7.10.6. Protecting Against Buffer Overflow](https://diveintosystems.org/singlepage/#_protecting_against_buffer_overflow) (first paragraph) |
-| Consequences | none yet ([lecture 8](../lectures/08-optimism.md)) | [08](../slides/08-optimism.pdf) p65 | [7.10. Real World: Buffer Overflow](https://diveintosystems.org/singlepage/#_real_world_buffer_overflow) |
-| Non-executable pages | none yet ([lecture 8](../lectures/08-optimism.md)) | [08](../slides/08-optimism.pdf) p99 | [7.10.6. Protecting Against Buffer Overflow](https://diveintosystems.org/singlepage/#_protecting_against_buffer_overflow) |
-| ROP and gadgets | none yet ([lecture 8](../lectures/08-optimism.md)) | [08](../slides/08-optimism.pdf) p99 (only the name) | [7.10.6. Protecting Against Buffer Overflow](https://diveintosystems.org/singlepage/#_protecting_against_buffer_overflow) (a few lines); see the lab pages |
-| Canary | [2 C: Buffer overflow](../explanations/02-c.md#buffer-overflow) (short) | [08](../slides/08-optimism.pdf) p100 | [7.10.6. Protecting Against Buffer Overflow](https://diveintosystems.org/singlepage/#_protecting_against_buffer_overflow) |
-| Random addresses (ASLR) | [2 C: Buffer overflow](../explanations/02-c.md#buffer-overflow) (short) | [08](../slides/08-optimism.pdf) p101 | [7.10.6. Protecting Against Buffer Overflow](https://diveintosystems.org/singlepage/#_protecting_against_buffer_overflow) |
-| Safe functions and languages | [2 C: Buffer overflow](../explanations/02-c.md#buffer-overflow) | [08](../slides/08-optimism.pdf) p98 | [7.10.6. Protecting Against Buffer Overflow](https://diveintosystems.org/singlepage/#_protecting_against_buffer_overflow) |
+| Code injection | [seclab text](../explanations/lab-4-seclab.md#6-code-injection) | [08](../slides/08-optimism.pdf) p47-64 | [7.10.6. Protecting Against Buffer Overflow](https://diveintosystems.org/singlepage/#_protecting_against_buffer_overflow) (first paragraph) |
+| Consequences | [seclab text](../explanations/lab-4-seclab.md#1-why-it-is-possible) | [08](../slides/08-optimism.pdf) p65 | [7.10. Real World: Buffer Overflow](https://diveintosystems.org/singlepage/#_real_world_buffer_overflow) |
+| Non-executable pages | [seclab text](../explanations/lab-4-seclab.md#7-non-executable-stack-and-random-addresses) | [08](../slides/08-optimism.pdf) p99 | [7.10.6. Protecting Against Buffer Overflow](https://diveintosystems.org/singlepage/#_protecting_against_buffer_overflow) |
+| ROP and gadgets | [seclab text](../explanations/lab-4-seclab.md#8-return-oriented-programming) | [08](../slides/08-optimism.pdf) p99 (only the name) | [7.10.6. Protecting Against Buffer Overflow](https://diveintosystems.org/singlepage/#_protecting_against_buffer_overflow) (a few lines); see the lab pages |
+| Canary | [seclab text: The canary](../explanations/lab-4-seclab.md#9-the-canary) | [08](../slides/08-optimism.pdf) p100 | [7.10.6. Protecting Against Buffer Overflow](https://diveintosystems.org/singlepage/#_protecting_against_buffer_overflow) |
+| Random addresses (ASLR) | [seclab text: non-exec and ASLR](../explanations/lab-4-seclab.md#7-non-executable-stack-and-random-addresses) | [08](../slides/08-optimism.pdf) p101 | [7.10.6. Protecting Against Buffer Overflow](https://diveintosystems.org/singlepage/#_protecting_against_buffer_overflow) |
+| Safe functions and languages | [seclab text: defences compared](../explanations/lab-4-seclab.md#10-the-defences-compared) | [08](../slides/08-optimism.pdf) p98 | [7.10.6. Protecting Against Buffer Overflow](https://diveintosystems.org/singlepage/#_protecting_against_buffer_overflow) |
 | Pages and page table bits | [3 Architecture: The page table](../explanations/03-architecture.md#the-page-table) | [03](../slides/03-architecture.pdf) p110, [08](../slides/08-optimism.pdf) p99 | [Page Tables for Virtual-to-Physical Page Mapping](https://diveintosystems.org/singlepage/#_page_tables_for_virtual_to_physical_page_mapping) (no permission bits) |
 
 ## Likely theory questions (guesses)

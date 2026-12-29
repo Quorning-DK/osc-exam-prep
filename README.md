@@ -3,7 +3,7 @@
 Slides, past exams, and an index from each lecture to the relevant parts of [Dive into Systems](https://diveintosystems.org/singlepage/).
 
 - **Know the concept?** Look it up in the [A–Z index](INDEX.md).
-- **New to the topic?** Read a full explanation written from scratch: [1 Assembly](explanations/01-assembly.md), [2 C](explanations/02-c.md), [3 Architecture](explanations/03-architecture.md), [4 Concurrency](explanations/04-concurrency.md), [5 Locality](explanations/05-locality.md) (more to come). For the labs: [syslab](explanations/lab-1-syslab.md), [oslab](explanations/lab-2-oslab.md), [prflab](explanations/lab-3-prflab.md).
+- **New to the topic?** Read a full explanation written from scratch: [1 Assembly](explanations/01-assembly.md), [2 C](explanations/02-c.md), [3 Architecture](explanations/03-architecture.md), [4 Concurrency](explanations/04-concurrency.md), [5 Locality](explanations/05-locality.md) (more to come). For the labs: [syslab](explanations/lab-1-syslab.md), [oslab](explanations/lab-2-oslab.md), [prflab](explanations/lab-3-prflab.md), [seclab](explanations/lab-4-seclab.md).
 - **Know the lecture?** Open its page below. Each one maps concepts to slide pages and book sections.
 - **Lab theory questions?** 40 of the 100 exam points. See [the labs](labs/README.md): [syslab](labs/01-syslab.md), [oslab](labs/02-oslab.md), [prflab](labs/03-prflab.md), [seclab](labs/04-seclab.md).
 - **Want to practise?** Start with the [exam overview](exams/README.md).
