@@ -2,6 +2,8 @@
 
 Worth up to **15** theory points at the exam, more than any other lab. Lab pages: [Pintos threads](https://github.itu.dk/pages/elpo/Pintos_OS/book/lab2/oslab/threads/) (ITU login). All labs: [overview](README.md).
 
+**Full explanation from scratch:** [Threads inside the kernel](../explanations/lab-2-oslab.md). This page is the short version.
+
 **Contents:** [What the lab is about](#what-the-lab-is-about) | [The theory in simple words](#the-theory-in-simple-words) | [Where to find it](#where-to-find-it) | [Likely theory questions (guesses)](#likely-theory-questions-guesses) | [Easy to mix up](#easy-to-mix-up)
 
 ## What the lab is about
@@ -44,7 +46,7 @@ A thread in Pintos is in one of four states:
 Sleeping properly means: note when to wake up, and **block**. The timer interrupt comes 100 times a second, so it can wake the threads whose time has come. Until then they use nothing.
 
 - One tick = 1/100 second = **10 ms**. A time slice is 4 ticks = **40 ms**.
-- `timer_sleep(25)` means *at least* 250 ms. After that the thread is only READY. When it runs depends on the other threads.
+- `timer_sleep(25)` means *at least* 25 ticks, so about 250 ms. (It can be up to 10 ms less, because the first tick has already begun.) After that the thread is only READY. When it runs depends on the other threads.
 
 ### Interrupts
 
@@ -140,13 +142,13 @@ Slide numbers are PDF page numbers.
 |---|---|---|---|
 | Thread states | [4 Concurrency: The four states](../explanations/04-concurrency.md#the-four-states) | [04](../slides/04-concurrency.pdf) p8 | [13.2.2. Process State](https://diveintosystems.org/singlepage/#_process_state) |
 | Timesharing and time slices | [4 Concurrency: Timesharing](../explanations/04-concurrency.md#timesharing) | [04](../slides/04-concurrency.pdf) p5, 7 | [13.2.1. Multiprogramming and Context Switching](https://diveintosystems.org/singlepage/#_multiprogramming_and_context_switching) |
-| Context switch | [4 Concurrency: Timesharing](../explanations/04-concurrency.md#timesharing), [3 Architecture: Switching between processes: the minimum](../explanations/03-architecture.md#switching-between-processes-the-minimum) | [04](../slides/04-concurrency.pdf) p6, [09 text](../slides/09-kernel-os-organization.txt) lines 419-433 (xv6) | [Context Switching](https://diveintosystems.org/singlepage/#_context_switching) |
+| Context switch | [Lab 2: The context switch, step by step](../explanations/lab-2-oslab.md#3-the-context-switch-step-by-step), [4 Concurrency: Timesharing](../explanations/04-concurrency.md#timesharing), [3 Architecture: Switching between processes: the minimum](../explanations/03-architecture.md#switching-between-processes-the-minimum) | [04](../slides/04-concurrency.pdf) p6, [09 text](../slides/09-kernel-os-organization.txt) lines 419-433 (xv6) | [Context Switching](https://diveintosystems.org/singlepage/#_context_switching) |
 | Who ends the turn: preemption, yield | [4 Concurrency: Who ends the turn?](../explanations/04-concurrency.md#who-ends-the-turn) | [04](../slides/04-concurrency.pdf) p7 | [Data Races](https://diveintosystems.org/singlepage/#_data_races) (a thread can be preempted at any time) |
 | Round robin and other schedulers | [4 Concurrency: Schedulers](../explanations/04-concurrency.md#3-schedulers) | [04](../slides/04-concurrency.pdf) p7 | [Context Switching](https://diveintosystems.org/singlepage/#_context_switching) (says that scheduling is left to OS books) |
 | Threads, private and shared data | [4 Concurrency: Threads](../explanations/04-concurrency.md#6-threads), [4 Concurrency: Which variables are shared?](../explanations/04-concurrency.md#which-variables-are-shared) | [04](../slides/04-concurrency.pdf) p52, 57-62 | [14.1.2. Expediting Process Execution with Threads](https://diveintosystems.org/singlepage/#_expediting_process_execution_with_threads) |
 | Interrupts and the timer | [3 Architecture: From the device to the handler](../explanations/03-architecture.md#from-the-device-to-the-handler) | [03](../slides/03-architecture.pdf) p95-97, 102-103 | [13.1.2. Getting the OS to Do Something: Interrupts and Traps](https://diveintosystems.org/singlepage/#_getting_the_os_to_do_something_interrupts_and_traps) |
 | Internal and external interrupts | [3 Architecture: Exceptions: when the program itself causes it](../explanations/03-architecture.md#exceptions-when-the-program-itself-causes-it) | [03](../slides/03-architecture.pdf) p101, 104-108 | [13.1.2. Getting the OS to Do Something: Interrupts and Traps](https://diveintosystems.org/singlepage/#_getting_the_os_to_do_something_interrupts_and_traps) |
-| Turning interrupts off | [3 Architecture: Two modes](../explanations/03-architecture.md#two-modes) (one line: it is privileged) | not on the slides | not in the book; see the lab's reference guide |
+| Turning interrupts off | [Lab 2: Protecting data inside the kernel](../explanations/lab-2-oslab.md#6-protecting-data-inside-the-kernel), [3 Architecture: Two modes](../explanations/03-architecture.md#two-modes) (one line: it is privileged) | not on the slides | not in the book; see the lab's reference guide |
 | Busy-waiting against blocking | [4 Concurrency: The spinlock](../explanations/04-concurrency.md#the-spinlock), [4 Concurrency: Let the OS block the thread](../explanations/04-concurrency.md#let-the-os-block-the-thread) | [04](../slides/04-concurrency.pdf) p75-76 | [Condition Variables](https://diveintosystems.org/singlepage/#_condition_variables) (first paragraph) |
 | Races and critical sections | [4 Concurrency: Races](../explanations/04-concurrency.md#7-races), [4 Concurrency: Critical sections, mutexes and deadlock](../explanations/04-concurrency.md#8-critical-sections-mutexes-and-deadlock) | [04](../slides/04-concurrency.pdf) p68-71 | [Data Races](https://diveintosystems.org/singlepage/#_data_races), [14.3.1. Mutual Exclusion](https://diveintosystems.org/singlepage/#_mutual_exclusion) |
 | Atomic operations | [4 Concurrency: Atomic instructions](../explanations/04-concurrency.md#atomic-instructions) | [04](../slides/04-concurrency.pdf) p74-75, 82, [06](../slides/06-parallelism.pdf) p90-91 | [Data Races](https://diveintosystems.org/singlepage/#_data_races) (what "atomic" means; not the instructions) |
@@ -154,8 +156,8 @@ Slide numbers are PDF page numbers.
 | Semaphore | [4 Concurrency: Semaphore](../explanations/04-concurrency.md#semaphore) | [04](../slides/04-concurrency.pdf) p77 | [14.3.2. Semaphores](https://diveintosystems.org/singlepage/#_semaphores) |
 | Condition variable, check again | [4 Concurrency: Condition variable](../explanations/04-concurrency.md#condition-variable) | [04](../slides/04-concurrency.pdf) p78 | [Condition Variables](https://diveintosystems.org/singlepage/#_condition_variables) |
 | Deadlock, starvation | [4 Concurrency: Deadlock](../explanations/04-concurrency.md#deadlock), [4 Concurrency: Livelock and starvation](../explanations/04-concurrency.md#livelock-and-starvation) | [04](../slides/04-concurrency.pdf) p67 | [14.3. Synchronizing Threads](https://diveintosystems.org/singlepage/#_synchronizing_threads) |
-| Priority scheduling | none | not on the slides | not in the book; see the lab pages |
-| Priority inversion and donation | none | not on the slides | not in the book; see the lab pages |
+| Priority scheduling | [Lab 2: Priority scheduling](../explanations/lab-2-oslab.md#8-priority-scheduling) | not on the slides | not in the book; see the lab pages |
+| Priority inversion and donation | [Lab 2: Priority inversion and donation](../explanations/lab-2-oslab.md#9-priority-inversion-and-donation) | not on the slides | not in the book; see the lab pages |
 | Barriers, `volatile` | [4 Concurrency: Memory barrier](../explanations/04-concurrency.md#memory-barrier), [2 C: volatile](../explanations/02-c.md#volatile) | [04](../slides/04-concurrency.pdf) p82, [02](../slides/02-c.pdf) p39 | not in the book |
 | Stack growing down | [2 C: The stack frame](../explanations/02-c.md#the-stack-frame) | [02](../slides/02-c.pdf) p58-60 | [7.5. Functions in Assembly](https://diveintosystems.org/singlepage/#_functions_in_assembly) |
 | Lists with the node inside | [syslab](01-syslab.md#the-list-node-inside-the-struct) | [02](../slides/02-c.pdf) p27 (plain linked list) | [2.7.5. Self-Referential Structs](https://diveintosystems.org/singlepage/#_self_referential_structs) |
@@ -174,7 +176,7 @@ No. It goes from RUNNING to READY, and can be chosen again at once. If it has th
 From BLOCKED to READY. It runs when the scheduler chooses it.
 
 **4. The timer runs at 100 Hz. A thread calls `timer_sleep(30)`. How long does it sleep?**
-30 × 10 ms = 300 ms, *at least*. It can take longer before it runs.
+30 × 10 ms = 300 ms. It can take longer before it runs. (Strictly, it is at least 30 *ticks*, and the first one has already begun, so it can be up to 10 ms less.)
 
 **5. Why must the timer interrupt handler not take a lock?**
 Taking a lock can mean sleeping, and a handler must not sleep. It borrows the interrupted thread. If that thread holds the lock, it can never release it: deadlock.
