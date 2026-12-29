@@ -87,6 +87,41 @@ A **logic gate** is a small group of transistors with one or two input bits and 
 - **OR**: 1 if at least one is 1. **NOR** ("not OR") is the opposite.
 - **XOR**: 1 if the inputs are **different**.
 
+### The gates with more than one bit
+
+A gate handles one bit from A and one from B. For longer numbers, use **one gate per column**, side by side. The columns do not affect each other.
+
+Take A = `1100` and B = `1010`. From left to right, their columns are 1 and 1, 1 and 0, 0 and 1, 0 and 0. So one example shows all four rows of the truth table:
+
+| Gate | A | B | Result | Look at each column: when is the result 1? |
+|---|---|---|---|---|
+| AND | `1100` | `1010` | `1000` | both bits are 1 |
+| OR | `1100` | `1010` | `1110` | at least one bit is 1 |
+| XOR | `1100` | `1010` | `0110` | the two bits are different |
+| NAND | `1100` | `1010` | `0111` | not both bits are 1 (AND, flipped) |
+| NOR | `1100` | `1010` | `0001` | no bit is 1 (OR, flipped) |
+| NOT | `1100` | | `0011` | the bit of A is 0 |
+
+XOR is the one that people mix up with OR, so here it is column by column:
+
+```text
+A       1     1     0     0
+B       1     0     1     0
+      same  diff. diff. same
+XOR     0     1     1     0
+OR      1     1     1     0
+```
+
+They differ only in the first column, where **both** bits are 1. OR says 1, because at least one bit is 1. XOR says 0, because the bits are the same.
+
+**A second example.** A = `0111` and B = `0101`:
+
+| AND | OR | XOR | NAND | NOR |
+|---|---|---|---|---|
+| `0101` | `0111` | `0010` | `1010` | `1000` |
+
+A and B differ only in the third column, so XOR has its only 1 there.
+
 ### Recognising the symbols
 
 A drawing may have no names on it, so learn the shapes:
@@ -128,11 +163,13 @@ A gate's output follows its inputs all the time. But each change takes a very sh
 
 1. Which gate has a D shape with a small circle?
 2. What does a NAND gate do if both its inputs get the same bit A?
+3. A = `1011` and B = `0110`. Find AND, OR, XOR, NAND and NOR.
 
 **Answers**
 
 1. NAND.
 2. `!(A & A)` = `!A`. It works as a NOT.
+3. AND = `0010`, OR = `1111`, XOR = `1101`, NAND = `1101`, NOR = `0000`. Here XOR and NAND happen to be equal, because no column has 0 and 0.
 
 ---
 
@@ -1186,6 +1223,7 @@ From a chip on the motherboard (the main circuit board), which keeps its content
 | 1 0 | 0 | 1 | 1 | 1 | 0 |
 | 1 1 | 1 | 1 | 0 | 0 | 0 |
 
+- More bits: one column at a time. `1100` and `1010`: AND `1000`, OR `1110`, XOR `0110`, NAND `0111`, NOR `0001`.
 - A small circle = NOT. Order: `!`, then `&`, then `^`, then `|`.
 
 **Reading a circuit**
