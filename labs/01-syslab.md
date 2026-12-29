@@ -2,6 +2,8 @@
 
 Worth up to **10** theory points at the exam. Lab pages: [part 1, Binary Bomb, and part 2, C list](https://github.itu.dk/pages/elpo/Pintos_OS/book/lab1/binlab/binlab-introduction.html) (ITU login). All labs: [overview](README.md).
 
+**Full explanation from scratch:** [Reading programs and building lists](../explanations/lab-1-syslab.md). This page is the short version.
+
 **Contents:** [What the lab is about](#what-the-lab-is-about) | [The theory in simple words](#the-theory-in-simple-words) | [Where to find it](#where-to-find-it) | [Likely theory questions (guesses)](#likely-theory-questions-guesses) | [Easy to mix up](#easy-to-mix-up)
 
 ## What the lab is about
@@ -101,18 +103,18 @@ Slide numbers are PDF page numbers.
 | Saved registers | [2 C: Who saves the registers?](../explanations/02-c.md#who-saves-the-registers) | [02](../slides/02-c.pdf) p57, 82 | [7.5. Functions in Assembly](https://diveintosystems.org/singlepage/#_functions_in_assembly) |
 | Recursion | [2 C: Recursion](../explanations/02-c.md#recursion) | [02](../slides/02-c.pdf) p64-65 | [7.6. Recursion](https://diveintosystems.org/singlepage/#_recursion) |
 | Arrays and structs in assembly | [2 C: Arrays, pointers and structs as assembly](../explanations/02-c.md#10-arrays-pointers-and-structs-as-assembly) | [02](../slides/02-c.pdf) p95-101 | [7.7. Arrays](https://diveintosystems.org/singlepage/#_arrays), [7.9. structs in Assembly](https://diveintosystems.org/singlepage/#_structs_in_assembly) |
-| `gdb` | none | [08](../slides/08-optimism.pdf) p26, 48 (only named, for finding addresses) | [3.2.2. Common GDB Commands](https://diveintosystems.org/singlepage/#_common_gdb_commands), [3.5.1. Using GDB to Examine Binary Code](https://diveintosystems.org/singlepage/#_using_gdb_to_examine_binary_code) |
-| `objdump` | none | [01](../slides/01-assembly.pdf) p51, [02](../slides/02-c.pdf) p3 (output only) | [7.1. Diving into Assembly: Basics](https://diveintosystems.org/singlepage/#_diving_into_assembly_basics), [7.5.2. Tracing Through an Example](https://diveintosystems.org/singlepage/#_tracing_through_an_example) |
-| `strings` | none | not on the slides | not in the book; see the lab page |
+| `gdb` | [Lab 1: gdb: stop and step](../explanations/lab-1-syslab.md#3-gdb-stop-and-step), [Lab 1: gdb: look at memory](../explanations/lab-1-syslab.md#4-gdb-look-at-memory) | [08](../slides/08-optimism.pdf) p26, 48 (only named, for finding addresses) | [3.2.2. Common GDB Commands](https://diveintosystems.org/singlepage/#_common_gdb_commands), [3.5.1. Using GDB to Examine Binary Code](https://diveintosystems.org/singlepage/#_using_gdb_to_examine_binary_code) |
+| `objdump` | [Lab 1: One line of objdump](../explanations/lab-1-syslab.md#2-one-line-of-objdump) | [01](../slides/01-assembly.pdf) p51, [02](../slides/02-c.pdf) p3 (output only) | [7.1. Diving into Assembly: Basics](https://diveintosystems.org/singlepage/#_diving_into_assembly_basics), [7.5.2. Tracing Through an Example](https://diveintosystems.org/singlepage/#_tracing_through_an_example) |
+| `strings` | [Lab 1: Tools that only look](../explanations/lab-1-syslab.md#tools-that-only-look) | not on the slides | not in the book; see the lab page |
 | Pointers | [2 C: Pointers](../explanations/02-c.md#2-pointers) | [02](../slides/02-c.pdf) p14-16 | [2.2.1. Pointer Variables](https://diveintosystems.org/singlepage/#_pointer_variables), [2.3. Pointers and Functions](https://diveintosystems.org/singlepage/#_pointers_and_functions) |
 | Pointer arithmetic | [2 C: Adding to a pointer](../explanations/02-c.md#adding-to-a-pointer) | [02](../slides/02-c.pdf) p18-19 | [2.9.4. Pointer Arithmetic](https://diveintosystems.org/singlepage/#_c_ptr_arith_) |
 | Structs, `->`, linked list | [2 C: Things that belong together](../explanations/02-c.md#things-that-belong-together), [2 C: The arrow](../explanations/02-c.md#the-arrow) | [02](../slides/02-c.pdf) p26-27 | [2.7.2. Pointers and Structs](https://diveintosystems.org/singlepage/#_pointers_and_structs), [2.7.5. Self-Referential Structs](https://diveintosystems.org/singlepage/#_self_referential_structs) |
 | Struct layout and padding | [2 C: Alignment and padding](../explanations/02-c.md#alignment-and-padding) | [02](../slides/02-c.pdf) p31-33 | [7.9.1. Data Alignment and structs](https://diveintosystems.org/singlepage/#_data_alignment_and_structs) |
-| From node to surrounding struct | none; builds on [2 C: Alignment and padding](../explanations/02-c.md#alignment-and-padding) | not on the slides | not in the book; see the lab page |
+| From node to surrounding struct | [Lab 1: The node inside the struct](../explanations/lab-1-syslab.md#9-the-node-inside-the-struct); builds on [2 C: Alignment and padding](../explanations/02-c.md#alignment-and-padding) | not on the slides | not in the book; see the lab page |
 | `malloc` and `free` | [2 C: malloc and free](../explanations/02-c.md#malloc-and-free), [2 C: The usual errors](../explanations/02-c.md#the-usual-errors) | [02](../slides/02-c.pdf) p44 | [2.4.1. Heap Memory](https://diveintosystems.org/singlepage/#_heap_memory), [2.4.2. malloc and free](https://diveintosystems.org/singlepage/#_malloc_and_free) |
 | Strings and the zero byte | [2 C: Strings](../explanations/02-c.md#strings) | [08](../slides/08-optimism.pdf) p16 | [1.5.4. Introduction to Strings and the C String Library](https://diveintosystems.org/singlepage/#_introduction_to_strings_and_the_c_string_library), [2.6.2. Dynamically Allocating Strings](https://diveintosystems.org/singlepage/#_dynamically_allocating_strings) |
 | Stack and heap in memory | [2 C: The areas](../explanations/02-c.md#the-areas) | [02](../slides/02-c.pdf) p23 | [2.1. Parts of Program Memory and Scope](https://diveintosystems.org/singlepage/#_parts_of_program_memory_and_scope) |
-| AddressSanitizer, Valgrind | [2 C: The usual errors](../explanations/02-c.md#the-usual-errors) (Valgrind only) | [08](../slides/08-optimism.pdf) p98, 102 | [3.3.2. How to Use Memcheck](https://diveintosystems.org/singlepage/#_how_to_use_memcheck) (Valgrind only) |
+| AddressSanitizer, Valgrind | [2 C: The usual errors](../explanations/02-c.md#the-usual-errors) (Valgrind only), [Lab 1: Tools that find memory errors](../explanations/lab-1-syslab.md#13-tools-that-find-memory-errors) | [08](../slides/08-optimism.pdf) p98, 102 | [3.3.2. How to Use Memcheck](https://diveintosystems.org/singlepage/#_how_to_use_memcheck) (Valgrind only) |
 
 ## Likely theory questions (guesses)
 
