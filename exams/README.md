@@ -28,7 +28,7 @@ From the course's [exam form page](https://github.itu.dk/pages/OSC/web26/examfor
 - The labs are handed in before the written exam. See the [hand-in instructions](https://github.itu.dk/pages/OSC/web26/handin.html). Both dates are on LearnIT.
 - The re-exam has the same format, or is oral if few people sign up.
 
-The past sets have no separate lab section, so they don't show what the 40 lab points will look like. Review your own lab code as well.
+The past sets have no separate lab section, so they don't show what the 40 lab points will look like. Review your own lab code as well. The [lab pages](../labs/README.md) cover the theory, with likely questions (guesses).
 
 ## Multiple-choice scoring in 2025
 

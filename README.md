@@ -5,6 +5,7 @@ Slides, past exams, and an index from each lecture to the relevant parts of [Div
 - **Know the concept?** Look it up in the [A–Z index](INDEX.md).
 - **New to the topic?** Read a full explanation written from scratch: [1 Assembly](explanations/01-assembly.md), [2 C](explanations/02-c.md), [3 Architecture](explanations/03-architecture.md), [4 Concurrency](explanations/04-concurrency.md), [5 Locality](explanations/05-locality.md) (more to come).
 - **Know the lecture?** Open its page below. Each one maps concepts to slide pages and book sections.
+- **Lab theory questions?** 40 of the 100 exam points. See [the labs](labs/README.md): [syslab](labs/01-syslab.md), [oslab](labs/02-oslab.md), [prflab](labs/03-prflab.md), [seclab](labs/04-seclab.md).
 - **Want to practise?** Start with the [exam overview](exams/README.md).
 
 > [!IMPORTANT]
@@ -34,4 +35,4 @@ Slides, past exams, and an index from each lecture to the relevant parts of [Div
 - Downloaded from the [course site](https://github.itu.dk/pages/OSC/web26/schedule.html) on 25 December 2026. Slides may have been edited since.
 - Lectures 1 and 2 are web slides on the course site and were converted to PDF. Page numbers refer to these PDFs.
 - Slides and exams belong to their authors. **Keep this repository private.**
-- The lecture pages are AI-generated study notes. Check anything important against the slides or the book.
+- The lecture and lab pages are AI-generated study notes. The likely exam questions in the lab pages are guesses. Check anything important against the slides or the book.
