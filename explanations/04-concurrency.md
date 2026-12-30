@@ -158,7 +158,7 @@ RR     A B A C B A C B A B A  B       (slice = 1)
 
 ### Computing the averages
 
-Read from each line where a job first runs, and where it ends. For STCF:
+Read from each line where a job first runs, and where it ends. A box labelled *time t* covers the interval from *t* to *t + 1*, so **first run** is the number above a job's first box, and **finished** is the number above its last box **plus 1** (the last unit runs until the next tick). That "+ 1" is why A, whose last box is at time 6, finishes at 7, and B, whose last box is at time 11, finishes at 12. For STCF:
 
 | Job | Arrived | First run | Finished | Turnaround | Response |
 |---|---|---|---|---|---|
