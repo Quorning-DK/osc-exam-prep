@@ -31,13 +31,13 @@ When you write `a[i] = x` in C, the compiler emits a store to `a + i*size` with 
 
 ### Undefined behaviour
 
-The C text defined **undefined behaviour (UB)** ([what goes wrong](02-c.md#11-what-goes-wrong)): when you break a rule — read past an array, follow a freed pointer, let a signed number overflow, read an uninitialised variable — the standard says *nothing* about what must happen. The program may crash, give a wrong answer, or *seem to work* until something unrelated changes. Worse, the compiler is allowed to assume UB *never happens* and optimise on that basis, so the result can be stranger than any random value.
+The C text defined **undefined behaviour (UB)** ([what goes wrong](02-c.md#11-what-goes-wrong)): when you break a rule — read past an array, follow a freed pointer, let a signed number overflow — the standard says *nothing* about what must happen. The program may crash, give a wrong answer, or *seem to work* until something unrelated changes. Worse, the compiler may assume UB *never happens* and optimise on that basis, so the result can be stranger than any random value.
 
 **Rule.** "It worked when I tried it" never proves a C program correct.
 
 ### Memory safety
 
-A program is **memory safe** if it only touches memory the way its own rules allow: inside each object's bounds, only while that object is alive, and only as its real type. A **violation** is a read or write outside those limits, and in C every violation is undefined behaviour — which is why this topic sits under that heading. Languages like Rust, Java, Go and Python are memory safe: they check bounds and manage lifetimes for you, so the whole bug family of parts 2–5 cannot happen in ordinary code.
+A program is **memory safe** if it only touches memory the way its own rules allow: inside each object's bounds, only while it is alive, and only as its real type. A **violation** is a read or write outside those limits, and in C every violation is undefined behaviour — which is why this topic sits under that heading. Rust, Java, Go and Python are memory safe: they check bounds and manage lifetimes for you, so the whole bug family of parts 2–5 cannot happen in ordinary code.
 
 ### What we protect: the CIA goals
 
@@ -57,11 +57,9 @@ The attacker's goals line up against those three, roughly easy to hard:
 - **Corrupt data** — breaks *integrity*: flip a flag, change a number.
 - **Read secrets** — breaks *confidentiality*: leak memory that should be private.
 - **Bypass a check** — become "admin" without the password.
-- **Run code of their choosing** — the worst: make the program execute instructions it never contained, *with its privileges*. If the program is the kernel, they own the machine.
+- **Run code of their choosing** — the worst: make the program execute instructions it never contained, *with its privileges*. If it is the kernel, they own the machine. One buffer overflow can climb this whole ladder.
 
-One buffer overflow can climb that whole ladder, as the overflow text shows.
-
-**Watch out — UB and memory safety are not the same thing.** *Undefined behaviour* is the language rule ("the standard promises nothing here"). *Memory safety* is the property we want ("the program only touches memory as intended"). A memory-safety bug is one *kind* of UB — the kind attackers love. Others (signed overflow, divide-by-zero) are UB but need not touch memory. And the side channels of parts 7–9 break **no** memory rule at all, which is exactly why a memory-safe language does not stop them.
+**Watch out — UB and memory safety are not the same thing.** *Undefined behaviour* is the language rule ("the standard promises nothing here"); *memory safety* is the property we want ("the program only touches memory as intended"). A memory-safety bug is one *kind* of UB — the kind attackers love. Others (signed overflow, divide-by-zero) are UB but need not touch memory. And the side channels of parts 7–9 break **no** memory rule at all, which is why a memory-safe language does not stop them.
 
 ### Self-check
 
@@ -71,7 +69,7 @@ One buffer overflow can climb that whole ladder, as the overflow text shows.
 
 **Answers**
 
-1. On purpose, for speed and closeness to the hardware; it trusts the programmer. The cost is that a single mistake becomes UB and often a security hole.
+1. For speed and closeness to the hardware; it trusts the programmer. The cost: one slip becomes UB and often a security hole.
 2. (a) availability, (b) confidentiality, (c) integrity.
 3. No — signed overflow and divide-by-zero are UB but need not touch memory. Yes — a memory-safety violation is always UB.
 
@@ -79,7 +77,7 @@ One buffer overflow can climb that whole ladder, as the overflow text shows.
 
 ## 2. A map of memory errors
 
-Every memory bug is a read or write that lands where it should not. Here is the whole family on one page; the rest of the text takes them one at a time.
+Every memory bug is a read or write that lands where it should not. The whole family, one line each; the rest of the text takes them one at a time.
 
 | Error | One-line picture | Tiny example |
 |---|---|---|
@@ -94,7 +92,7 @@ Every memory bug is a read or write that lands where it should not. Here is the 
 
 ### A reminder of the overflow, and where it lives
 
-The classic is the **stack buffer overflow**: a function's local array is filled with no size limit, writing past its end *upwards* over the saved frame pointer and the **return address** that `ret` will later jump to. Whoever controls those bytes controls where the program goes next. That whole story — counting the bytes, little-endian addresses, [what `ret` does](lab-4-seclab.md#5-what-ret-really-does), code injection, ROP, and the defences [canary](lab-4-seclab.md#9-the-canary), [non-executable stack and ASLR](lab-4-seclab.md#7-non-executable-stack-and-random-addresses) — is [the overflow text](lab-4-seclab.md#1-why-it-is-possible). We build on it; part 6 only places those defences in a wider table.
+The classic is the **stack buffer overflow**: a function's local array is filled with no size limit, writing past its end *upwards* over the saved frame pointer and the **return address** that `ret` will later jump to. Whoever controls those bytes controls where the program goes next. That whole story — counting the bytes, little-endian addresses, [what `ret` does](lab-4-seclab.md#5-what-ret-really-does), code injection, ROP, and the defences [canary](lab-4-seclab.md#9-the-canary) and [NX / ASLR](lab-4-seclab.md#7-non-executable-stack-and-random-addresses) — is [the overflow text](lab-4-seclab.md#1-why-it-is-possible). Part 6 only places those defences in a wider table.
 
 ### The counting question, in five lines
 
@@ -119,7 +117,7 @@ So `16 + 8 = 24` bytes lie between the start of `buf` and the return address. `g
 **Answers**
 
 1. Uninitialised read.
-2. The filler to the return address is 16 + 8 = 24; `gets` writes a zero byte as the 25th byte, which already corrupts the return address's lowest byte. The typed count that first corrupts it is therefore 24.
+2. The filler is 16 + 8 = 24; the zero byte `gets` appends (the 25th byte) is itself the first corruption, so 24 typed characters already suffice.
 
 ---
 
@@ -129,7 +127,7 @@ So `16 + 8 = 24` bytes lie between the start of `buf` and the return address. `g
 
 `printf` prints its first argument, the **format string**, copying ordinary characters straight out. Each `%` code is a hole (see [the first C program](02-c.md#1-a-first-c-program)): `%d` an `int`, `%u` an `unsigned`, `%x` hex, `%c` a character, `%s` a string (a *pointer* to characters), `%p` an address.
 
-The security-critical fact is *how* it finds the values: **`printf` reads one argument per specifier, in order, and the format string alone decides how many and of what type.** It cannot know how many you really passed — the count is stored nowhere. On x86-64 Linux the first arguments arrive in registers (`%rdi` holds the format, then `%rsi`, `%rdx`, `%rcx`, `%r8`, `%r9`), then the stack; `printf` just walks that sequence, taking the next slot per specifier. A toy confirms `%d %d %d` with arguments 11, 22, 33 prints `11 22 33`. That trust is the bug.
+The security-critical fact is *how* it finds the values: **`printf` reads one argument per specifier, in order, and the format string alone decides how many and of what type.** It cannot know how many you really passed — the count is stored nowhere. On x86-64 Linux the first arguments arrive in registers (`%rdi` holds the format, then `%rsi`, `%rdx`, …), then the stack; `printf` just walks that sequence. A toy confirms `%d %d %d` with 11, 22, 33 prints `11 22 33`. That trust is the bug.
 
 ### Too few arguments
 
@@ -140,7 +138,7 @@ long a = 11;
 printf("%ld %ld %ld\n", a);   /* three specifiers, ONE argument */
 ```
 
-It prints `11` then two unrelated machine words — already an **over-read**, a confidentiality problem, since those slots can hold another function's data. With `%s` it is worse: `printf` treats the leftover word as a *pointer* and follows it, usually reading other memory or crashing.
+It prints `11` then two unrelated machine words — already an **over-read** of memory nobody passed. With `%s` it is worse: `printf` treats the leftover word as a *pointer* and follows it, usually reading other memory or crashing.
 
 ### When the user chooses the format
 
@@ -151,7 +149,7 @@ printf("%s", input);   /* safe: input is DATA, printed literally */
 printf(input);         /* dangerous: input is the FORMAT */
 ```
 
-With `printf(input)`, the user's text becomes the format. Plain words do nothing; specifiers are obeyed. Our toy, where `user` stands in for input, run three times as separate processes:
+With `printf(input)`, the user's text becomes the format: plain words do nothing, specifiers are obeyed. Our toy, where `user` stands in for input, run three times as separate processes:
 
 ```c
 char user[] = "val=%x";   /* pretend this came from a user */
@@ -168,7 +166,7 @@ The `%x` leaked a value, and it **changed between runs** — proof it is reading
 
 ### `%n` writes
 
-One specifier does not print at all: **`%n`**. It takes a *pointer* argument and *writes* to it the number of characters printed so far in this call. In a format-string bug this turns a read into a **write**: by choosing the format, the user can make `printf` store a count of their choosing at an address of their choosing — enough, in principle, to overwrite a return address or a flag. That is how a format-string bug becomes as powerful as an overflow. Shown harmlessly, writing only into our own variable:
+One specifier does not print at all: **`%n`**. It takes a *pointer* argument and *writes* to it the number of characters printed so far in this call. In a format-string bug this turns a read into a **write**: by choosing the format, the user can store a count of their choosing at an address of their choosing — enough, in principle, to overwrite a return address or a flag. That is how a format-string bug becomes as powerful as an overflow. Shown harmlessly, writing only into our own variable:
 
 ```c
 int cnt = -1;
@@ -183,7 +181,6 @@ Make the user text **data, never the format** — pass it to a constant format s
 
 ```c
 printf("%s", input);     /* right */
-fputs(input, stdout);    /* also fine */
 ```
 
 With `"%s"`, any `%` inside `input` is printed literally and consumes no slot (our toy printed `val=%x` verbatim). The compiler will warn about a non-constant format (`-Wformat-security`); heed it.
@@ -200,8 +197,8 @@ With `"%s"`, any `%` inside `input` is printed literally and consumes no slot (o
 **Answers**
 
 1. One argument slot per specifier, in order; it never checks how many were really passed.
-2. It is printing live memory (registers/stack) whose contents differ each run; a constant would not change.
-3. `%n` *writes* to a pointer argument instead of reading, so the bug becomes an arbitrary write, not only a leak.
+2. It prints live memory, whose contents differ each run; a constant would not change.
+3. `%n` *writes* to a pointer argument, so the bug becomes an arbitrary write, not only a leak.
 4. The format-string bug: `printf(buf)` lets the user's `%` codes act as specifiers. Fix: `printf("%s", buf)`.
 
 ---
@@ -212,7 +209,7 @@ Numbers in C have a fixed width and a sign, and converting between them silently
 
 ### A negative length that passes the check
 
-The nastiest pattern: code that *does* check a length, but checks it as a **signed** number, then uses it as an **unsigned** size. Lengths and sizes in C are `size_t`, which is **unsigned and 64 bits** wide. A toy modelled on a "copy at most `KSIZE` bytes" routine:
+The nastiest pattern: code that *does* check a length, but as a **signed** number, then uses it as an **unsigned** size. Sizes in C are `size_t` — **unsigned, 64 bits**. A toy modelled on a "copy at most `KSIZE` bytes" routine:
 
 ```c
 int KSIZE  = 1024;
@@ -238,7 +235,7 @@ Verified output:
 | `-16` | 4294967280 | 18446744073709551600 |
 | `-528` | **4294966768** | **18446744073709551088** |
 
-On a 64-bit system `memcpy` sees the 64-bit figure — about 18 quintillion bytes. The copy runs far past both buffers: undefined behaviour, usually a crash, and in kernel code possibly a leak of private memory.
+On a 64-bit system `memcpy` sees the 64-bit figure — about 18 quintillion bytes. The copy runs far past both buffers: a crash, or in kernel code a leak of private memory.
 
 ### Truncation: a wide value in a narrow type
 
@@ -250,11 +247,11 @@ The reverse conversion also bites: storing a value in a **narrower** type keeps 
 (unsigned short)0x12345678 = 0x5678   /* only the low 16 bits survive */
 ```
 
-Why it bites: code checks a length as a wide type, then stores it in a narrow one. A length of 300 checked as `int` (fine) but stored in an `unsigned char` becomes 44 — a later loop runs 44 times while the data is 300 long. The check and the use disagree.
+Why it bites: a length of 300 checked as `int` (fine) but stored in an `unsigned char` becomes 44 — a later loop runs 44 times while the data is 300 long. The check and the use disagree.
 
 ### Overflow in a size calculation
 
-A very common bug: computing a size by **multiplying** untrusted numbers, where the product wraps. Unsigned arithmetic wraps silently — modular, *not* undefined — but still wrong if you expected the true product. "Room for `count` items of 16 bytes each," at 32 bits:
+A very common bug: computing a size by **multiplying** untrusted numbers, where the product wraps. Unsigned arithmetic wraps silently (modular, *not* undefined) — still wrong if you expected the true product. "Room for `count` items of 16 bytes each," at 32 bits:
 
 ```c
 unsigned count = 0x20000000u;   /* ~536 million, attacker-chosen */
@@ -273,11 +270,11 @@ So `malloc(0)` returns an empty block, and the code then writes 8.5 GB of items 
 
 ### The right checks
 
-- **Reject negatives first,** or use `size_t` for lengths everywhere: then a stray `-1` is already huge *before* the comparison, and the cap is picked correctly.
+- **Reject negatives first,** or use `size_t` everywhere: a stray `-1` is then huge *before* the comparison, so the cap is picked correctly.
 - **Check the arithmetic, not the result:** before `count * size`, test `if (size != 0 && count > SIZE_MAX / size) fail;`, or use `calloc(count, size)`, which detects the overflow and returns `NULL`.
-- **Compare and store in the same width** you will use for the access. Signed and unsigned of one width make *both* unsigned — our toy confirms `(1024 < -528)` and `(-1 < 0u)` are both **false**.
+- **Compare and store in one width.** Signed and unsigned of one width make *both* unsigned — our toy confirms `(1024 < -528)` and `(-1 < 0u)` are both **false**.
 
-**Watch out.** "I checked the length, so I'm safe" is the trap. The bug is not in the check and not in the copy — it is in the *gap between them*, where a signed value becomes unsigned, or a wide value becomes narrow.
+**Watch out.** "I checked the length, so I'm safe" is the trap. The bug is in the *gap between* the check and the copy, where a signed value becomes unsigned, or a wide value becomes narrow.
 
 ### Self-check
 
@@ -288,10 +285,10 @@ So `malloc(0)` returns an empty block, and the code then writes 8.5 GB of items 
 
 **Answers**
 
-1. `2^64 − 1 = 18446744073709551615` — essentially the whole address space. The check is *signed*, so `-1 < 1024` is true; the value turns huge only on the later unsigned conversion.
+1. `2^64 − 1 = 18446744073709551615` — the whole address space. The check is *signed*, so `-1 < 1024` is true; the value turns huge only on the unsigned conversion.
 2. 44 — truncation to 8 bits keeps `300 − 256`.
-3. `10^10 mod 2^32 = 1410065408`. Unsigned overflow is defined (modular), not UB — but still a bug if you expected the true product.
-4. The product can overflow and wrap to a small number; `malloc` returns a small block, but the later writes use the true, large size.
+3. `1410065408` (`10^10 mod 2^32`). Unsigned overflow is defined (modular), not UB — but still a bug if you expected the true product.
+4. The product can wrap to a small number; `malloc` returns a small block, but the writes use the true, large size.
 
 ---
 
@@ -299,7 +296,7 @@ So `malloc(0)` returns an empty block, and the code then writes 8.5 GB of items 
 
 ### One byte, the terminator
 
-A string of *n* characters needs **n + 1** bytes, because of the terminating zero (`\0`). Forgetting the `+1` is the **off-by-one** bug: a copy that fits the characters but not the terminator writes one byte past the end. One byte is enough — it lands on the low byte of a neighbour, a length field, or (on the stack) the low byte of the saved `%rbp`, quietly moving the caller's frame. A deterministic toy, using a struct so the layout is fixed (members are laid out in address order; two `char` fields have no padding between them):
+A string of *n* characters needs **n + 1** bytes, because of the terminating zero (`\0`). Forgetting the `+1` is the **off-by-one** bug: a copy that fits the characters but not the terminator writes one byte past the end. One byte is enough — it lands on the low byte of a neighbour, a length field, or (on the stack) the low byte of the saved `%rbp`, quietly moving the caller's frame. A deterministic toy, using a struct so the layout is fixed (members lie in address order; two `char` fields have no padding between them):
 
 ```c
 struct S { char buf[8]; unsigned char next; };   /* next right after buf */
@@ -329,7 +326,7 @@ One zero byte, written by a copy that "only just" overflowed, changed a neighbou
 
 ### Use-after-free: the block is handed out again
 
-`malloc` gives you a block; `free` gives it back to the allocator (see [the usual errors](02-c.md#the-usual-errors)). After `free(p)`, the block is no longer yours — but `p` still holds its address. Such a pointer is **dangling**. Using it is **use-after-free**, dangerous because the allocator will hand the *same* block to the next `malloc` of a fitting size. Now two owners point at one block. A trace, compiled and run:
+`malloc` gives you a block; `free` gives it back to the allocator (see [the usual errors](02-c.md#the-usual-errors)). After `free(p)`, the block is no longer yours — but `p` still holds its address, a **dangling** pointer. Using it is **use-after-free**, dangerous because the allocator will hand the *same* block to the next `malloc` of a fitting size, so two owners point at one block. A trace, compiled and run:
 
 ```c
 char *p = malloc(16); strcpy(p, "secret-owner");
@@ -345,9 +342,9 @@ q = 0x55b336f422a0  (same block? YES)
 stale read via p: "new-owner"
 ```
 
-`q` got the exact address `p` had, so a write through `q` is seen through `p`, and the reverse. Whoever still holds the stale pointer can read, or overwrite, data that now belongs to a different part of the program. If the reused block holds a function pointer or a length, controlling its contents can redirect the program — the same end as an overflow, reached a different way. The root cause is a **lifetime** mistake: using an object after it has died.
+`q` got the exact address `p` had, so a write through `q` is seen through `p`, and the reverse. Whoever holds the stale pointer can read or overwrite data that now belongs to a different part of the program. If the reused block holds a function pointer, controlling its contents can redirect the program — the same end as an overflow, reached a different way. The root cause is a **lifetime** mistake: using an object after it has died.
 
-**Watch out.** A **double free** (`free(p); free(p);`) is the same family: the second `free` corrupts the allocator's own bookkeeping, which later hands out overlapping blocks. The cheap habit that turns a silent use-after-free into a loud crash: **set the pointer to `NULL` right after `free`**, and never free twice. A memory-safe language enforces this for you (ownership in Rust, garbage collection elsewhere).
+**Watch out.** A **double free** (`free(p); free(p);`) is the same family: the second `free` corrupts the allocator's bookkeeping, which later hands out overlapping blocks. The cheap habit that turns a silent use-after-free into a loud crash: **set the pointer to `NULL` right after `free`**, and never free twice. A memory-safe language enforces this for you.
 
 ### Self-check
 
@@ -361,7 +358,7 @@ stale read via p: "new-owner"
 1. `strcpy` also writes a terminating zero byte, so 8 characters take 9 bytes — one past the end.
 2. No — 8 chars + zero = 9 bytes. Use `%7s`.
 3. `q` was handed the same block `p` had, so they are the same memory.
-4. Set the pointer to `NULL` immediately after `free`; a later use then dereferences `NULL` and crashes at once.
+4. Set the pointer to `NULL` right after `free`; a later use then dereferences `NULL` and crashes at once.
 
 ---
 
@@ -380,18 +377,18 @@ No single defence removes every bug. They are **layered**, each taking away one 
 
 ### AddressSanitizer checks at run time
 
-**AddressSanitizer** (ASan, `gcc -fsanitize=address`) deserves a line, because students mix it up with static analysis. It is **not** static analysis — it does not read your source and reason about it. It **instruments the program** so that at *run time* every access is checked against a map of which bytes are valid, with "poisoned" red zones around each buffer and freed block. An overflow or use-after-free is caught the moment it happens. Pointing it at the heap off-by-one from part 5 reports:
+**AddressSanitizer** (ASan, `gcc -fsanitize=address`) is often confused with static analysis. It is **not** — it does not read your source. It **instruments the program** so that at *run time* every access is checked against a map of valid bytes, with "poisoned" red zones around each buffer and freed block, catching an overflow or use-after-free the moment it happens. Pointing it at the heap off-by-one from part 5 reports:
 
 ```text
 ERROR: AddressSanitizer: heap-buffer-overflow
 WRITE of size 9 at 0x... (region of size 8)
 ```
 
-The cost is roughly 2× slower, so it is a testing tool, not a shipping shield. It only catches bugs on paths you actually run — which is why it is paired with **fuzzing** (feeding masses of random inputs to exercise more paths).
+Roughly 2× slower, so it is a testing tool, not a shipping shield; it only catches bugs on paths you run, which is why it is paired with **fuzzing** (random inputs to exercise more paths).
 
 ### Why no single one is enough
 
-Each defence is a specific door, and attacks walk through the ones left open: NX stops *injected* code but not *reused* code (ROP); ASLR stops *fixed* addresses but falls to one *leaked* address; a canary stops a *contiguous* overflow but not a write that *skips* it; none touch the side channels of parts 7–9. Only *checking the length* (or a safe language) removes the bug itself; the rest raise the cost. So real systems **layer** them.
+Each defence is one door, and attacks use the ones left open (the "does not stop" column): NX stops injection but not ROP; ASLR falls to one leaked address; a canary stops a contiguous overflow but not a write that skips it; none touch side channels. Only *checking the length* (or a safe language) removes the bug itself; the rest raise the cost. So real systems **layer** them.
 
 ### Self-check
 
@@ -402,8 +399,8 @@ Each defence is a specific door, and attacks walk through the ones left open: NX
 **Answers**
 
 1. A length check or a safe language removes the bug. Canary, NX, ASLR, shadow stack/CFI only raise the cost of exploiting an existing one.
-2. No — it instruments the program and checks each access at *run time*, during a test; it is dynamic, not static, and not shipped.
-3. They close different doors: NX stops stack injection, ASLR stops known addresses, but a contiguous overwrite of the return address can still happen — the canary is what catches that.
+2. No — it instruments the program and checks each access at *run time*; dynamic, not static, and not shipped.
+3. Different doors: NX stops stack injection, ASLR stops known addresses, but a contiguous overwrite of the return address can still happen — the canary catches that.
 
 ---
 
@@ -411,24 +408,24 @@ Each defence is a specific door, and attacks walk through the ones left open: NX
 
 ### The idea, in an everyday picture
 
-Every bug so far broke a memory rule. A **side channel** breaks none. It learns a secret by watching a *side effect* of the computation — how long it took, how warm the chip got, which cache lines are now full — instead of reading the secret directly. An everyday picture: to tell whether a neighbour is home without going in, you feel whether the car's hood is warm or the mailbox is full. You never entered; you read **shared, observable effects**.
+Every bug so far broke a memory rule. A **side channel** breaks none. It learns a secret by watching a *side effect* of the computation — how long it took, how warm the chip got, which cache lines are now full — not by reading the secret directly. An everyday picture: to tell whether a neighbour is home without going in, you feel whether the car's hood is warm or the mailbox is full. You never entered; you read **shared, observable effects**.
 
 ### Sharing is the root cause
 
-The one principle: **if A and B share a resource E, then A can observe or affect B through E.** Perfect isolation would share *nothing* — but sharing is how computers are fast: one cache, one set of cores, one memory. **Isolation and sharing pull in opposite directions,** and side channels live in the gap. Virtual memory isolates each process's *addresses* ([user and kernel mode](03-architecture.md#10-user-mode-and-kernel-mode)) — A cannot name B's memory — but A and B still share the *hardware underneath*: the same physical cache sets, branch predictor and DRAM. The names are separated; the machine is not. Two broad kinds:
+The one principle: **if A and B share a resource E, then A can observe or affect B through E.** Perfect isolation would share *nothing* — but sharing is how computers are fast, so **isolation and sharing pull in opposite directions** and side channels live in the gap. Virtual memory isolates each process's *addresses* ([user and kernel mode](03-architecture.md#10-user-mode-and-kernel-mode)) — A cannot name B's memory — but A and B still share the *hardware underneath*: the same physical cache sets, predictor and DRAM. The names are separated; the machine is not. Two broad kinds:
 
 - **Storage channel** — the secret shows up in some stored *amount* both sides can read: free disk space, a flag, CPU load. "Disk almost full = 1."
 - **Timing channel** — the secret shows up in *how long* something takes. The richest source in a CPU, because so much is shared for speed: the cache, the branch predictor, execution units.
 
 ### The shared cache
 
-Each core has small private L1/L2 caches, but the big **last-level cache (LLC) is shared** between cores. An address maps to a **set**; a new block **evicts** an old one from that set ([set-associative caches](05-locality.md#9-set-associative-caches), [why a block misses](05-locality.md#8-why-did-it-miss)). The key fact for attacks: **a hit is fast, a miss is slow**, measurably so. Two processes that share no byte of memory still share the cache, and a line's presence is a side effect each feels through timing.
+Each core has small private L1/L2 caches, but the big **last-level cache (LLC) is shared** between cores. An address maps to a **set**; a new block **evicts** an old one from that set ([set-associative caches](05-locality.md#9-set-associative-caches), [why a block misses](05-locality.md#8-why-did-it-miss)). The key fact for attacks: **a hit is fast, a miss is slow**, measurably so. Two processes that share no byte of memory still share the cache, and a line's presence is a side effect felt through timing.
 
 ### Prime+Probe on a toy cache
 
 **Prime+Probe** uses eviction and needs **no shared memory** — only the shared cache. The receiver (R) *primes* by filling the cache with its own data, lets the other process run, then *probes* by timing its own accesses: a slow one means its line was **evicted**, so the other process touched that set.
 
-A toy direct-mapped cache with 4 sets, one line each. The sender (S) encodes a 4-bit message by choosing **which sets to touch** (touch = 1, leave = 0); here it touches sets 0 and 2. Sets as rows, as caches are drawn in the locality text:
+A toy direct-mapped cache with 4 sets, one line each. The sender (S) encodes a 4-bit message by choosing **which sets to touch** (touch = 1, leave = 0); here it touches sets 0 and 2:
 
 | Set | t1 — R primes (fills all) | t2 — S touches 0 and 2 | t3 — R probes (times its line) | Bit R reads |
 |---|---|---|---|---|
@@ -453,7 +450,7 @@ Either way the reading step is a **timing** measurement — hit fast, miss slow.
 
 ### Why memory-safe code does not help
 
-This is the exam point. A side channel reads a shared resource; it does **not** read the victim's memory or write past any buffer. Rewriting the victim in Rust, turning on the canary, NX and ASLR — none of it changes how long a cache hit takes or which set a line maps to. Memory safety and side channels are **orthogonal**; the defences are different (part 9).
+This is the exam point. A side channel reads a shared resource; it does **not** read the victim's memory or write past any buffer. Rewriting the victim in Rust, or turning on canary/NX/ASLR, changes nothing about how long a cache hit takes or which set a line maps to. Memory safety and side channels are **orthogonal**; the defences are different (part 9).
 
 ### Self-check
 
@@ -465,9 +462,9 @@ This is the exam point. A side channel reads a shared resource; it does **not** 
 **Answers**
 
 1. Sharing: if two parties share a resource, one can observe or affect the other through it.
-2. Prime+Probe reads eviction from the shared cache (no shared bytes needed); Flush+Reload reads the presence of a specific *shared* line, so it needs that line to be shared.
-3. S touched sets 0 and 2, evicting R's lines there, so R's later access to them misses and is slow.
-4. The leak is in shared hardware and timing, not in any memory access the language could check; the victim breaks no memory rule.
+2. Prime+Probe reads eviction from the shared cache (no shared bytes needed); Flush+Reload reads the presence of a specific line, which must be shared.
+3. S touched sets 0 and 2, evicting R's lines there, so R's later access misses and is slow.
+4. The leak is in shared hardware and timing, not any memory access the language checks; the victim breaks no memory rule.
 
 ---
 
@@ -475,9 +472,9 @@ This is the exam point. A side channel reads a shared resource; it does **not** 
 
 ### The shared idea: speculation is undone, but the cache remembers
 
-Modern CPUs run ahead to go fast. With [out-of-order execution](06-parallelism.md#out-of-order-whoever-is-ready-goes-first) they start instructions whose inputs are ready without waiting for earlier ones; with [branch prediction](06-parallelism.md#7-branch-predictors) they **guess** a branch's direction and race down the guessed path. This guessed-ahead work is **speculative**: if the guess was wrong, or the work turns out not to be allowed, the CPU **throws the results away** and rolls registers and memory back, so the program's *logical* state is as if nothing ran.
+Modern CPUs run ahead to go fast. With [out-of-order execution](06-parallelism.md#out-of-order-whoever-is-ready-goes-first) they start instructions whose inputs are ready; with [branch prediction](06-parallelism.md#7-branch-predictors) they **guess** a branch's direction and race down the guessed path. This guessed-ahead work is **speculative**: if the guess was wrong or the work turns out not to be allowed, the CPU **throws the results away** and rolls registers and memory back, so the program's *logical* state is as if nothing ran.
 
-Here is the crack: the rollback undoes **registers and memory** but **not the cache**. Whatever the speculative work pulled into the cache *stays* cached. So a side channel (part 7) can read, by cache timing, a trace of work the CPU pretended it never did. Both attacks do forbidden or wrong-path work speculatively, let it touch the cache in a secret-dependent way, roll back, then read the secret out of the cache by timing. They differ only in the feature they abuse to touch forbidden memory in the first place.
+Here is the crack: the rollback undoes **registers and memory** but **not the cache**. Whatever the speculative work pulled into the cache *stays* cached, so a side channel (part 7) can read, by cache timing, a trace of work the CPU pretended it never did. Both attacks do forbidden or wrong-path work speculatively, let it touch the cache in a secret-dependent way, roll back, then read the secret out by timing. They differ only in the feature they abuse to touch forbidden memory in the first place.
 
 | | Meltdown | Spectre |
 |---|---|---|
@@ -486,17 +483,17 @@ Here is the crack: the rollback undoes **registers and memory** but **not the ca
 | Leaks through | the cache, read by timing | the cache, read by timing |
 | Main fix | separate kernel and user page tables (KPTI) | barriers, retpolines; hard to fully fix |
 
-**Meltdown** rides out-of-order execution. A user program reads a kernel address — forbidden; the MMU will fault. But the fault is only *delivered* in program order; meanwhile the engine has already run the next instructions speculatively, using the secret byte to index an array and pull one secret-dependent line into the cache. The fault cancels the architectural effect — the cached line survives, and timing recovers the byte. Fixed largely by unmapping the kernel from user-mode page tables.
+**Meltdown** rides out-of-order execution. A user program reads a kernel address — forbidden; the MMU will fault. But the fault is only *delivered* in program order; meanwhile the engine has already run the next instructions speculatively, using the secret byte to index an array and pull one secret-dependent line into the cache. The fault cancels the architectural effect — but the cached line survives, and timing recovers the byte. Fixed largely by unmapping the kernel from user-mode page tables.
 
-**Spectre** rides branch prediction. The attacker *trains* a predictor to guess one way, then gives input that makes the real branch go the other. Following the stale guess, the CPU speculatively runs code it should not — e.g. past a bounds check that would have failed — touching the cache based on data it should not have used, before the misprediction is caught. It tricks a program into leaking *its own* memory across an in-process boundary, and riding on prediction itself makes it far harder to fix.
+**Spectre** rides branch prediction. The attacker *trains* a predictor to guess one way, then gives input that makes the real branch go the other. Following the stale guess, the CPU speculatively runs code it should not — past a bounds check that would have failed — touching the cache from data it should not have used, before the misprediction is caught. It tricks a program into leaking *its own* memory across an in-process boundary, and riding on prediction makes it far harder to fix.
 
 The shared lesson: **a performance feature became a security hole** — the CPU guesses, runs ahead and cleans up, but the clean-up forgot the cache.
 
 ### Rowhammer: an integrity attack on DRAM
 
-Meltdown and Spectre *read* secrets. **Rowhammer** *changes* data — an **integrity** attack. DRAM stores each bit as a tiny charge in a cell, and the cells are packed in **rows** physically side by side. Accessing one row over and over ("hammering") disturbs its neighbours electrically faster than they are refreshed, and a bit in a **neighbouring** row can flip — without that row ever being written. A single well-placed flip in a page-table entry or a key can be devastating. Defences are in hardware: error-correcting memory (ECC), target-row refresh, and refreshing more often.
+Meltdown and Spectre *read* secrets. **Rowhammer** *changes* data — an **integrity** attack. DRAM stores each bit as a charge in a cell, and cells are packed in **rows** side by side. Accessing one row over and over ("hammering") disturbs its neighbours electrically faster than they are refreshed, and a bit in a **neighbouring** row can flip — without that row ever being written. A single flip in a page-table entry or a key can be devastating. Defences are in hardware: error-correcting memory (ECC), target-row refresh, more frequent refreshing.
 
-**Watch out.** The flips happen in the rows **next to** the hammered row, not in the hammered row itself. And Rowhammer needs no bug in the victim's software at all — it is a physical property of dense memory.
+**Watch out.** The flips happen in the rows **next to** the hammered row, not the hammered row itself. And Rowhammer needs no bug in the victim's software — it is a physical property of dense memory.
 
 ### Self-check
 
@@ -507,7 +504,7 @@ Meltdown and Spectre *read* secrets. **Rowhammer** *changes* data — an **integ
 
 **Answers**
 
-1. The cache state: lines loaded during speculation stay cached. That footprint, read by a timing channel, leaks the secret even though the register result was rolled back.
+1. The cache state: lines loaded during speculation stay cached, and that footprint, read by timing, leaks the secret though the register result was rolled back.
 2. Meltdown: out-of-order execution. Spectre: branch prediction.
 3. The cache, read by timing.
 4. It *changes* bits rather than reading them; the flips land in the rows neighbouring the hammered one.
@@ -529,7 +526,7 @@ Some reach even an **air-gapped** machine (no network), which is why high-securi
 
 ### Constant-time comparison, worked
 
-The most common timing leak in ordinary software is a comparison that **stops at the first difference**. Checking a secret byte by byte and returning early seems efficient — but the *time it takes* reveals **how many leading bytes matched**, so an attacker who can measure it guesses the secret one byte at a time, turning an impossible 2^n search into a cheap n-step one. We measured it, counting steps (a stand-in for time) as a 12-character secret is compared two ways:
+The most common timing leak in ordinary software is a comparison that **stops at the first difference**. Checking a secret byte by byte and returning early seems efficient — but the *time it takes* reveals **how many leading bytes matched**, so an attacker who can measure it guesses the secret one byte at a time, turning an impossible 2^n search into a cheap n-step one. We measured it, counting steps as a stand-in for time, comparing a 12-character secret two ways:
 
 ```c
 /* early-exit: stops as soon as a byte differs */
@@ -550,18 +547,18 @@ SECRET-TOKEN   |    12      |   12     | yes
 
 The **fast** column is the length of the matching prefix — 1 when nothing matches, 2 when one letter does, 5 when four do — a direct leak. The **constant-time** column is always 12: it folds every byte's difference together with OR, so a mismatch anywhere is remembered without changing the path or the time. It gives away nothing but the final yes/no.
 
-**Watch out.** "Faster is better" is wrong for secret comparisons: the early return *is* the leak. `==`, `strcmp` and `memcmp` all stop at the first difference, so for a secret they are a bug even though the result is correct. Compare secrets with a routine that takes the same time regardless of the data (a password or MAC check).
+**Watch out.** For secret comparisons the early return *is* the leak. `==`, `strcmp` and `memcmp` all stop at the first difference, so for a secret they are a bug even though the result is correct. Compare secrets (passwords, MACs) with a routine that takes the same time regardless of the data.
 
 ### Defences against sharing leaks
 
 They follow straight from "sharing is the root cause":
 
-- **Remove the sharing / prove there is none.** Give each party its own resource, or use information-flow control to prove no secret can reach an output. Strong, but costly.
+- **Remove the sharing / prove there is none.** Give each party its own resource, or use information-flow control to prove no secret reaches an output. Strong, but costly.
 - **Partition in space.** Give each tenant its own cache region, core or memory: no shared set, no Prime+Probe.
 - **Partition in time.** Do not interleave secret and attacker work on one unit; flush shared state between them.
-- **Add noise / make it constant.** Constant-time code removes the timing signal; random jitter buries it (weaker — averaging can still win); masked power and EM shielding do the same for physical channels.
+- **Add noise / make it constant.** Constant-time code removes the timing signal; random jitter buries it (weaker — averaging can still win); shielding does the same for physical channels.
 
-All of them cost the very performance that sharing bought, so they are applied only to the code that touches secrets.
+All of them cost the performance that sharing bought, so they are applied only to code that touches secrets.
 
 ### Self-check
 
@@ -574,8 +571,8 @@ All of them cost the very performance that sharing bought, so they are applied o
 
 1. Non-network side channels — sound, power, electromagnetic emissions — can still carry data off it, and physical access defeats software entirely.
 2. The number of leading bytes that matched, letting the attacker guess the secret one byte at a time.
-3. It always scans all bytes and ORs the differences, so the path and time are the same regardless of where (or whether) a mismatch occurs.
-4. Any two of: partition space (separate caches/cores); partition time (flush between uses); remove the sharing / prove no flow; add noise or constant-time code.
+3. It scans all bytes and ORs the differences, so time is the same wherever (or whether) a mismatch occurs.
+4. Any two of: partition space (separate caches/cores); partition time (flush between uses); remove the sharing; add noise or constant-time code.
 
 ---
 
@@ -583,7 +580,7 @@ All of them cost the very performance that sharing bought, so they are applied o
 
 ### The trusted computing base
 
-The **trusted computing base (TCB)** is *everything whose correctness the system's security depends on* — all hardware and software that, if it failed or were malicious, could break security no matter what else you did right. You do not *choose* to trust it; everything rests on it. It is bigger than people expect: the CPU and its microcode, firmware, the kernel, the **MMU** that keeps a user process out of kernel memory (process isolation rests on that hardware — see [user and kernel mode](03-architecture.md#10-user-mode-and-kernel-mode)), the libraries — and crucially the **compiler** that built the program. The lesson is **humility**, in practical form: keep the TCB **small**, so there is less to trust and fewer places for an attacker to hide.
+The **trusted computing base (TCB)** is *everything whose correctness the system's security depends on* — all hardware and software that, if it failed or were malicious, could break security no matter what else you did right. You do not *choose* to trust it; everything rests on it. It is bigger than people expect: the CPU and its microcode, firmware, the kernel, the **MMU** that keeps a user process out of kernel memory ([user and kernel mode](03-architecture.md#10-user-mode-and-kernel-mode)), the libraries — and crucially the **compiler** that built the program. The lesson is **humility**: keep the TCB **small**, so there is less to trust and fewer places for an attacker to hide.
 
 ### Why the compiler is in the TCB: bootstrapping
 
@@ -593,9 +590,9 @@ A C compiler is itself usually written in C. To build it you compile its source 
 
 Ken Thompson's famous argument shows how a malicious compiler binary can hide a back door that **survives even when every line of source is clean**. Follow it in three stages.
 
-**Stage 1 — a visible back door.** Edit the compiler's source so that whenever it compiles the login program it inserts a back door (say, a master password that always works). Anyone reading the compiler source sees the evil code. Too obvious.
+**Stage 1 — a visible back door.** Edit the compiler's source so that when it compiles the login program it inserts a back door (say, a master password). Anyone reading the compiler source sees the evil code. Too obvious.
 
-**Stage 2 — make it self-reproducing.** Add a *second* rule: whenever the compiler compiles *its own source*, it re-inserts **both** rules into the output binary. Compile once with this evil compiler, then **delete the evil source and restore the clean source**.
+**Stage 2 — make it self-reproducing.** Add a *second* rule: when the compiler compiles *its own source*, it re-inserts **both** rules into the output binary. Compile once with this evil compiler, then **delete the evil source and restore the clean source**.
 
 **Stage 3 — clean source, poisoned binary.** From now on the source is clean, but the *binary* carries the two rules:
 
@@ -608,7 +605,7 @@ So the attack regenerates itself. The login source is clean; the compiler source
 
 ### What it teaches
 
-Trust must bottom out *somewhere* — a binary, a chip, a person — and source review alone cannot verify a system; you are trusting the whole chain that produced the binary. The practical responses: shrink the TCB; use **reproducible builds** (independent parties build the same source and compare the binaries); and **diverse double-compiling** (rebuild the compiler with a *different*, independent compiler — a hidden rule in one will not match the other, exposing the tamper).
+Trust must bottom out *somewhere* — a binary, a chip, a person — and source review alone cannot verify a system. The practical responses: shrink the TCB; use **reproducible builds** (independent parties build the same source and compare the binaries); and **diverse double-compiling** (rebuild the compiler with a *different* compiler — a hidden rule in one will not match the other, exposing the tamper).
 
 ### Self-check
 
@@ -619,9 +616,9 @@ Trust must bottom out *somewhere* — a binary, a chip, a person — and source 
 
 **Answers**
 
-1. Everything whose failure could break the system's security. Any three of: CPU/microcode, firmware, kernel, MMU, compiler, linker, libraries.
+1. Everything whose failure could break security. Any three of: CPU/microcode, firmware, kernel, MMU, compiler, linker, libraries.
 2. It decides what the binary does; a malicious compiler defeats any amount of careful source review.
-3. The malice lives in the compiler *binary*, which re-inserts the back door — and the re-insertion rule — whenever it compiles the clean compiler source, so the source stays clean while the binary stays poisoned.
+3. The malice lives in the compiler *binary*, which re-inserts the back door (and the re-insertion rule) whenever it compiles the clean compiler source — source stays clean, binary stays poisoned.
 4. Reproducible builds, or diverse double-compiling (build with an independent compiler and compare).
 
 ---
@@ -638,13 +635,11 @@ Trust must bottom out *somewhere* — a binary, a chip, a person — and source 
 5. **(Count)** `void vulnerable(){ char buf[16]; gets(buf); }`, caller pushed `%rbp`. Fewest input characters to corrupt the return pointer?
 6. **(Format string)** What does `%n` do, and why is `printf(input)` dangerous even after a bounded `fgets`?
 7. **(Integer)** `int n = -4;` is used as `memcpy`'s `size_t` length on a 64-bit system — what value, and why did `if (n < 1000)` not catch it?
-8. **(Truncation)** `unsigned char c = (unsigned char)(256 + 9);` — what is `c`?
-9. **(Off-by-one)** `char name[8]; scanf("%8s", name);` — why is this still wrong, and what is the correct width?
-10. **(Use-after-free)** Put in order and name the dangerous step: (i) `free(p)`; (ii) `p->f()`; (iii) `q = malloc(same size)`; (iv) `p = malloc(...)`.
-11. **(Side channel toy)** A 4-set cache: the receiver primes all sets; after the sender runs, the probes are *fast, slow, slow, fast*. Which sets did the sender touch, and what 4-bit message is that?
-12. **(Rowhammer)** Which rows get the bit flips, and is it a confidentiality or an integrity attack?
-13. **(Constant time)** Why is `memcmp` wrong for comparing a secret?
-14. **(Thompson)** True or false: if a compiler's full source is clean and public, the binary it produces cannot contain a back door. Explain.
+8. **(Use-after-free)** Put in order and name the dangerous step: (i) `free(p)`; (ii) `p->f()`; (iii) `q = malloc(same size)`; (iv) `p = malloc(...)`.
+9. **(Side channel toy)** A 4-set cache: the receiver primes all sets; after the sender runs, the probes are *fast, slow, slow, fast*. Which sets did the sender touch, and what 4-bit message is that?
+10. **(Rowhammer)** Which rows get the bit flips, and is it a confidentiality or an integrity attack?
+11. **(Constant time)** Why is `memcmp` wrong for comparing a secret?
+12. **(Thompson)** True or false: if a compiler's full source is clean and public, the binary it produces cannot contain a back door. Explain.
 
 **Answers**
 
@@ -655,13 +650,11 @@ Trust must bottom out *somewhere* — a binary, a chip, a person — and source 
 5. **24.** 16 (`buf`) + 8 (saved `%rbp`); `gets`'s appended zero byte is itself the first corruption, so do not add one.
 6. `%n` writes the characters-printed count into a pointer argument. `fgets` bounds the *length*, but the text is still the *format*, so `%p` leaks and `%n` writes. Fix: `printf("%s", input)`.
 7. `2^64 − 4 = 18446744073709551612`. `n < 1000` is a *signed* comparison, true for `-4`; the damage is the cast to unsigned after the check.
-8. `256 + 9 = 265`; low 8 bits (`265 − 256`), so `c == 9`.
-9. `%8s` reads up to 8 characters and *then* writes the zero byte — 9 bytes into an 8-byte buffer. Correct width `%7s`.
-10. (iv) allocate, (i) free, (iii) reallocate the same block to `q`, (ii) use `p`. The danger is **(ii)**: `p->f()` runs on a block now owned by `q`.
-11. Slow probes are the evicted sets, so the sender touched sets **1 and 2**; touch = 1 gives the message `0 1 1 0`.
-12. The **neighbouring** rows (not the hammered one). It changes data: an **integrity** attack.
-13. `memcmp` stops at the first differing byte, so its time reveals how many leading bytes matched — the secret leaks one byte at a time. Use a constant-time compare.
-14. **False.** The *compiler binary* is trusted too and can insert a back door the source never mentions, re-inserting it when the clean compiler source is recompiled (Thompson). Clean source is not enough.
+8. (iv) allocate, (i) free, (iii) reallocate the same block to `q`, (ii) use `p`. The danger is **(ii)**: `p->f()` runs on a block now owned by `q`.
+9. Slow probes are the evicted sets, so the sender touched sets **1 and 2**; touch = 1 gives the message `0 1 1 0`.
+10. The **neighbouring** rows (not the hammered one). It changes data: an **integrity** attack.
+11. `memcmp` stops at the first differing byte, so its time reveals how many leading bytes matched — the secret leaks one byte at a time. Use a constant-time compare.
+12. **False.** The *compiler binary* is trusted too and can insert a back door the source never mentions, re-inserting it when the clean compiler source is recompiled (Thompson). Clean source is not enough.
 
 ---
 
